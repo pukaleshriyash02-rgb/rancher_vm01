@@ -25,6 +25,7 @@ deploy_rancher:
       sudo docker rm -f rancher || true
 
       sudo docker run -d \
+        --privileged \
         --restart=unless-stopped \
         -p 80:80 \
         -p 443:443 \
