@@ -1,0 +1,37 @@
+stages:
+  - deploy
+
+deploy_rancher:
+  stage: deploy
+
+  image: ubuntu:24.04
+
+  before_script:
+    - apt-get update
+    - apt-get install -y openssh-client
+
+    - mkdir -p ~/.ssh
+
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+
+    - chmod 600 ~/.ssh/id_ed25519
+
+    - ssh-keyscan -H $VM01_IP >> ~/.ssh/known_hosts
+
+  script:
+    - |
+      ssh $VM01_USER@$VM01_IP << 'EOF'
+
+      sudo docker rm -f rancher || true
+
+      sudo docker run -d \
+        --restart=unless-stopped \
+        -p 80:80 \
+        -p 443:443 \
+        --name rancher \
+        rancher/rancher:latest
+
+      EOF
+
+  only:
+    - main
